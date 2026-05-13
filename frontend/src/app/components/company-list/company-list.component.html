@@ -1,0 +1,135 @@
+<div class="page-container">
+  <div class="page-header">
+    <div>
+      <h1>Firme</h1>
+      <p class="subtitle">
+        {{ companies.length }} firmi ukupno &bull; {{ pendingCount }} na čekanju
+        &bull; {{ sentCount }} poslano
+      </p>
+    </div>
+    <button
+      class="btn-primary"
+      (click)="startOutreach()"
+      [disabled]="pendingCount === 0"
+    >
+      ▶ Pokreni outreach ({{ pendingCount }})
+    </button>
+  </div>
+
+  <section class="card">
+    <div class="card-header-row">
+      <h2>Dodaj firmu</h2>
+      <button class="btn-ghost" (click)="showBulkInput = !showBulkInput">
+        {{ showBulkInput ? "+ Ručno" : "+ Bulk import" }}
+      </button>
+    </div>
+
+    <div *ngIf="!showBulkInput" class="add-form">
+      <div class="form-row">
+        <div class="field">
+          <label>Naziv firme *</label>
+          <input
+            type="text"
+            [(ngModel)]="newCompany.name"
+            placeholder="Npr. Bingo d.o.o."
+          />
+        </div>
+        <div class="field">
+          <label>Web stranica</label>
+          <input
+            type="text"
+            [(ngModel)]="newCompany.website"
+            placeholder="https://bingo.ba"
+          />
+        </div>
+        <div class="field">
+          <label>Contact email (opciono)</label>
+          <input
+            type="email"
+            [(ngModel)]="newCompany.contactEmail"
+            placeholder="hr@firma.ba"
+          />
+        </div>
+      </div>
+      <button class="btn-secondary" (click)="addCompany()">Dodaj firmu</button>
+    </div>
+
+    <div *ngIf="showBulkInput" class="bulk-form">
+      <div class="field">
+        <label
+          >Lista firmi
+          <span class="hint"
+            >(jedna po redu: Naziv, https://link.com)</span
+          ></label
+        >
+        <textarea
+          [(ngModel)]="bulkText"
+          rows="6"
+          placeholder="Acme d.o.o., https://acme.ba&#10;TechNova, https://technova.com&#10;StartupXYZ"
+        ></textarea>
+      </div>
+      <button class="btn-secondary" (click)="addBulk()" [disabled]="addingBulk">
+        {{ addingBulk ? "Dodajem..." : "Dodaj sve" }}
+      </button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Lista firmi</h2>
+    <div *ngIf="loading" class="loading-state">Učitavanje...</div>
+    <div *ngIf="!loading && companies.length === 0" class="empty-state">
+      Dodaj firme iznad da počneš outreach kampanju.
+    </div>
+    <div *ngIf="!loading && companies.length > 0" class="company-table">
+      <div class="table-header">
+        <span>Firma</span>
+        <span>Web</span>
+        <span>Status</span>
+        <span>Pozicije</span>
+        <span></span>
+      </div>
+      <div class="table-row" *ngFor="let company of companies">
+        <span class="company-name-cell">{{ company.name }}</span>
+        <span>
+          <a
+            *ngIf="company.website"
+            [href]="company.website"
+            target="_blank"
+            class="link-muted"
+          >
+            {{ company.website | slice: 0 : 35 }}...
+          </a>
+          <span *ngIf="!company.website" class="text-muted">—</span>
+        </span>
+        <span
+          ><span [class]="'badge ' + getStatusClass(company.status)">{{
+            getStatusLabel(company.status)
+          }}</span></span
+        >
+        <span>
+          <span
+            *ngIf="company.analysis?.hasOpenPositions"
+            class="positions-indicator"
+          >
+            {{ company.analysis?.openPositions?.length || "?" }} pozicija
+          </span>
+          <span
+            *ngIf="company.analysis && !company.analysis.hasOpenPositions"
+            class="text-muted"
+            >Spontana</span
+          >
+          <span *ngIf="!company.analysis" class="text-muted">—</span>
+        </span>
+        <span class="actions-cell">
+          <button
+            class="btn-icon-delete"
+            (click)="deleteCompany(company.id)"
+            title="Ukloni"
+          >
+            ✕
+          </button>
+        </span>
+      </div>
+    </div>
+  </section>
+</div>

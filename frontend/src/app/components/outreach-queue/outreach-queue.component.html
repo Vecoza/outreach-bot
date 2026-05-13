@@ -1,0 +1,537 @@
+<div class="page-header">
+  <div class="page-header-left">
+    <div class="page-breadcrumb">OUTREACH_SESSION</div>
+    <div class="page-title">Outreach bot</div>
+  </div>
+  <div class="flex-row" style="gap: 10px" *ngIf="!done">
+    <span style="font-size: 12px; color: var(--text-3)">
+      {{ currentIndex + 1 }} / {{ stats.total }} &nbsp;·&nbsp;
+      <span class="text-accent">{{ stats.sent }}</span> poslano &nbsp;·&nbsp;
+      {{ stats.skipped }} preskočeno
+    </span>
+  </div>
+</div>
+
+<div class="page-body">
+  <div
+    style="
+      height: 2px;
+      background: var(--border);
+      border-radius: 2px;
+      margin-bottom: 28px;
+      overflow: hidden;
+    "
+    *ngIf="!done"
+  >
+    <div
+      style="
+        height: 2px;
+        background: var(--accent);
+        border-radius: 2px;
+        transition: width 0.4s ease;
+      "
+      [style.width.%]="progress"
+    ></div>
+  </div>
+
+  <div class="loading-row" *ngIf="loadingProfile">
+    <div class="spinner"></div>
+    <span>Učitavanje profila...</span>
+  </div>
+
+  <div class="card" *ngIf="done" style="text-align: center; padding: 48px 32px">
+    <div
+      style="
+        font-size: 11px;
+        letter-spacing: 2px;
+        color: var(--accent);
+        margin-bottom: 16px;
+      "
+    >
+      SESSION_COMPLETE
+    </div>
+    <h2 style="margin-bottom: 24px">Sesija završena</h2>
+    <div
+      style="
+        display: flex;
+        justify-content: center;
+        gap: 40px;
+        margin-bottom: 32px;
+      "
+    >
+      <div>
+        <div
+          style="
+            font-family: var(--font-display);
+            font-size: 40px;
+            font-weight: 700;
+            color: var(--accent);
+          "
+        >
+          {{ stats.sent }}
+        </div>
+        <div class="label" style="margin-top: 4px">POSLANO</div>
+      </div>
+      <div>
+        <div
+          style="
+            font-family: var(--font-display);
+            font-size: 40px;
+            font-weight: 700;
+          "
+        >
+          {{ stats.skipped }}
+        </div>
+        <div class="label" style="margin-top: 4px">PRESKOČENO</div>
+      </div>
+      <div>
+        <div
+          style="
+            font-family: var(--font-display);
+            font-size: 40px;
+            font-weight: 700;
+          "
+        >
+          {{ stats.total }}
+        </div>
+        <div class="label" style="margin-top: 4px">UKUPNO</div>
+      </div>
+    </div>
+    <button class="btn btn-secondary" (click)="goToDashboard()">
+      ← Nazad na dashboard
+    </button>
+  </div>
+
+  <div *ngIf="!done && !loadingProfile && current">
+    <div class="card" *ngIf="current.analyzing">
+      <div
+        style="
+          padding: 32px 0;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          gap: 20px;
+        "
+      >
+        <div
+          class="spinner"
+          style="width: 28px; height: 28px; border-width: 3px"
+        ></div>
+        <div style="text-align: center">
+          <div
+            style="
+              font-size: 11px;
+              letter-spacing: 2px;
+              color: var(--accent);
+              margin-bottom: 8px;
+            "
+          >
+            ANALYZING // {{ current.name }}
+          </div>
+          <div class="gap-4" style="font-size: 12px; color: var(--text-3)">
+            <div>→ Pretražujem web stranicu...</div>
+            <div>→ Tražim otvorene pozicije...</div>
+            <div>→ Biram CV i pišem mail...</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" *ngIf="current.error && !current.analyzing">
+      <div
+        style="
+          font-size: 11px;
+          letter-spacing: 1.5px;
+          color: var(--red);
+          margin-bottom: 12px;
+        "
+      >
+        ANALYSIS_ERROR
+      </div>
+      <div style="font-size: 13px; color: var(--text-2); margin-bottom: 16px">
+        {{ current.error }}
+      </div>
+      <div class="flex-row" style="gap: 10px">
+        <button
+          class="btn btn-secondary btn-sm"
+          (click)="analyzeCurrentCompany()"
+        >
+          Pokušaj ponovo
+        </button>
+        <button class="btn btn-ghost btn-sm" (click)="skipCompany()">
+          Preskoči
+        </button>
+      </div>
+    </div>
+
+    <div *ngIf="!current.analyzing && !current.error && current.analysis">
+      <div
+        style="
+          display: grid;
+          grid-template-columns: 1fr 380px;
+          gap: 20px;
+          align-items: start;
+        "
+      >
+        <div class="gap-16">
+          <div class="card">
+            <div
+              style="
+                display: flex;
+                align-items: center;
+                gap: 14px;
+                margin-bottom: 16px;
+              "
+            >
+              <div
+                style="
+                  width: 44px;
+                  height: 44px;
+                  background: var(--accent);
+                  border-radius: var(--r);
+                  display: flex;
+                  align-items: center;
+                  justify-content: center;
+                  font-weight: 700;
+                  font-size: 15px;
+                  color: #000;
+                  flex-shrink: 0;
+                "
+              >
+                {{ current.name.substring(0, 2).toUpperCase() }}
+              </div>
+              <div style="flex: 1">
+                <div
+                  style="
+                    font-family: var(--font-display);
+                    font-size: 18px;
+                    font-weight: 600;
+                  "
+                >
+                  {{ current.name }}
+                </div>
+                <a
+                  *ngIf="current.website"
+                  [href]="current.website"
+                  target="_blank"
+                  style="
+                    font-size: 12px;
+                    color: var(--text-3);
+                    text-decoration: none;
+                  "
+                >
+                  {{ current.website }}
+                </a>
+              </div>
+              <span
+                *ngIf="current.analysis.industry"
+                style="
+                  font-size: 11px;
+                  padding: 3px 10px;
+                  border-radius: var(--r);
+                  background: var(--blue-bg);
+                  color: var(--blue);
+                  letter-spacing: 0.5px;
+                "
+              >
+                {{ current.analysis.industry }}
+              </span>
+            </div>
+
+            <p
+              *ngIf="current.analysis.description"
+              style="
+                font-size: 13px;
+                color: var(--text-2);
+                line-height: 1.8;
+                margin-bottom: 14px;
+              "
+            >
+              {{ current.analysis.description }}
+            </p>
+
+            <div *ngIf="current.analysis.techStack" style="margin-bottom: 4px">
+              <div class="label" style="margin-bottom: 8px">TECH_STACK</div>
+              <div class="tags-row">
+                <span
+                  class="tag"
+                  *ngFor="let t of getTechTags(current.analysis.techStack)"
+                  >{{ t }}</span
+                >
+              </div>
+            </div>
+          </div>
+
+          <div
+            class="card"
+            *ngIf="
+              current.analysis.hasOpenPositions &&
+              current.analysis.openPositions?.length
+            "
+          >
+            <div class="card-header">OPEN_POSITIONS</div>
+            <div class="gap-8">
+              <div
+                *ngFor="let pos of current.analysis.openPositions"
+                style="
+                  background: var(--bg-3);
+                  border: 1px solid var(--border);
+                  border-radius: var(--r);
+                  padding: 12px 14px;
+                "
+              >
+                <div
+                  style="
+                    display: flex;
+                    align-items: center;
+                    justify-content: space-between;
+                    margin-bottom: 4px;
+                  "
+                >
+                  <span style="font-size: 13px; font-weight: 500">{{
+                    pos.title
+                  }}</span>
+                  <a
+                    *ngIf="pos.url"
+                    [href]="pos.url"
+                    target="_blank"
+                    style="
+                      font-size: 11px;
+                      color: var(--accent);
+                      text-decoration: none;
+                      letter-spacing: 0.5px;
+                    "
+                  >
+                    OTVORI →
+                  </a>
+                </div>
+                <p
+                  *ngIf="pos.description"
+                  style="
+                    font-size: 12px;
+                    color: var(--text-2);
+                    line-height: 1.6;
+                  "
+                >
+                  {{ pos.description }}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div
+            class="card"
+            *ngIf="!current.analysis.hasOpenPositions"
+            style="
+              background: var(--amber-bg);
+              border-color: rgba(255, 184, 0, 0.15);
+            "
+          >
+            <div
+              style="
+                font-size: 11px;
+                letter-spacing: 1.5px;
+                color: var(--amber);
+                margin-bottom: 4px;
+              "
+            >
+              NO_OPEN_POSITIONS
+            </div>
+            <div style="font-size: 13px; color: var(--text-2)">
+              Nema otvorenih pozicija — šaljemo spontanu prijavu.
+            </div>
+          </div>
+
+          <div class="card" *ngIf="getSelectedCv()">
+            <div class="card-header">CV_RECOMMENDATION</div>
+            <div style="display: flex; align-items: center; gap: 12px">
+              <div style="font-size: 20px">📄</div>
+              <div>
+                <div
+                  style="font-size: 13px; font-weight: 500; color: var(--text)"
+                >
+                  {{ getSelectedCv()?.fileName }}
+                </div>
+                <div
+                  style="font-size: 12px; color: var(--text-2); margin-top: 2px"
+                >
+                  {{ getSelectedCv()?.description }}
+                </div>
+                <div class="tags-row" style="margin-top: 6px">
+                  <span
+                    class="tag"
+                    *ngFor="
+                      let s of getSkillTags(getSelectedCv()?.skills || '')
+                    "
+                    >{{ s }}</span
+                  >
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="gap-16" style="position: sticky; top: 24px">
+          <div class="card">
+            <div
+              style="
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                margin-bottom: 16px;
+              "
+            >
+              <div
+                style="
+                  font-size: 11px;
+                  letter-spacing: 1.5px;
+                  color: var(--text-3);
+                "
+              >
+                GENERATED_MAIL
+              </div>
+              <button class="btn btn-ghost btn-sm" (click)="toggleEditMode()">
+                {{ editMode ? "PREVIEW" : "EDIT" }}
+              </button>
+            </div>
+
+            <div style="margin-bottom: 12px">
+              <div class="label" style="margin-bottom: 6px">SUBJECT</div>
+              <div
+                *ngIf="!editMode"
+                style="
+                  font-size: 13px;
+                  font-weight: 500;
+                  color: var(--text);
+                  padding: 8px 12px;
+                  background: var(--bg-3);
+                  border-radius: var(--r);
+                  border: 1px solid var(--border);
+                "
+              >
+                {{ editSubject }}
+              </div>
+              <input *ngIf="editMode" type="text" [(ngModel)]="editSubject" />
+            </div>
+
+            <div style="margin-bottom: 16px">
+              <div class="label" style="margin-bottom: 6px">BODY</div>
+              <div
+                *ngIf="!editMode"
+                style="
+                  font-size: 13px;
+                  color: var(--text-2);
+                  line-height: 1.8;
+                  white-space: pre-wrap;
+                  max-height: 260px;
+                  overflow-y: auto;
+                  padding: 12px;
+                  background: var(--bg-3);
+                  border-radius: var(--r);
+                  border: 1px solid var(--border);
+                "
+              >
+                {{ editBody }}
+              </div>
+              <textarea
+                *ngIf="editMode"
+                [(ngModel)]="editBody"
+                rows="12"
+                style="font-size: 12px; line-height: 1.8"
+              ></textarea>
+            </div>
+
+            <div *ngIf="canRevert" style="margin-bottom: 12px">
+              <button
+                class="btn btn-ghost btn-sm"
+                (click)="revertMail()"
+                style="font-size: 11px; letter-spacing: 0.5px"
+              >
+                ↩ Vrati prethodnu verziju
+              </button>
+            </div>
+
+            <div style="border-top: 1px solid var(--border); padding-top: 14px">
+              <div class="label" style="margin-bottom: 8px">AI_PROMPT</div>
+              <textarea
+                [(ngModel)]="aiPrompt"
+                rows="2"
+                style="font-size: 12px; margin-bottom: 8px; resize: none"
+                placeholder="Npr: Napravi kraćim, dodaj da sam radio na e-commerce..."
+              ></textarea>
+              <div
+                class="field-error"
+                style="margin-bottom: 6px"
+                *ngIf="regenerateError"
+              >
+                {{ regenerateError }}
+              </div>
+              <button
+                class="btn btn-secondary btn-sm btn-full"
+                (click)="regenerateMail()"
+                [disabled]="regenerating || !aiPrompt.trim()"
+              >
+                <span
+                  *ngIf="regenerating"
+                  class="spinner"
+                  style="width: 12px; height: 12px; border-width: 2px"
+                ></span>
+                {{ regenerating ? "Regenerišem..." : "⚡ Regeneriši mail" }}
+              </button>
+            </div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px">
+            <button
+              class="btn btn-primary btn-lg"
+              (click)="sendMail()"
+              style="justify-content: center"
+            >
+              ✓ Pošalji
+            </button>
+            <button
+              class="btn btn-ghost btn-lg"
+              (click)="skipCompany()"
+              style="justify-content: center"
+            >
+              × Preskoči
+            </button>
+          </div>
+
+          <div
+            *ngIf="!current.contactEmail"
+            style="
+              font-size: 11px;
+              color: var(--text-3);
+              text-align: center;
+              letter-spacing: 0.3px;
+            "
+          >
+            Gmail će se otvoriti bez "To" adrese — dodaj je ručno.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div
+    class="card"
+    *ngIf="!done && !loadingProfile && queue.length === 0"
+    style="text-align: center; padding: 48px"
+  >
+    <div
+      style="
+        font-size: 11px;
+        letter-spacing: 2px;
+        color: var(--text-3);
+        margin-bottom: 12px;
+      "
+    >
+      QUEUE_EMPTY
+    </div>
+    <div style="font-size: 13px; color: var(--text-2); margin-bottom: 20px">
+      Nema firmi na čekanju. Dodaj firme pa pokreni outreach.
+    </div>
+    <a routerLink="/companies" class="btn btn-secondary">+ Dodaj firme</a>
+  </div>
+</div>

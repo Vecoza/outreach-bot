@@ -1,0 +1,328 @@
+<div class="onboarding-layout">
+  <header class="onboarding-header">
+    <div class="onboarding-logo">
+      <div
+        class="logo-mark"
+        style="
+          width: 32px;
+          height: 32px;
+          background: var(--accent);
+          border-radius: 10px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          flex-shrink: 0;
+        "
+      >
+        <span
+          style="
+            font-family: var(--font-mono);
+            font-size: 11px;
+            font-weight: 700;
+            color: #000;
+            letter-spacing: -0.5px;
+          "
+          >>_</span
+        >
+      </div>
+      <div style="display: flex; flex-direction: column; line-height: 1">
+        <span
+          style="
+            font-family: var(--font-mono);
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text);
+            letter-spacing: 2px;
+          "
+          >OUTREACH</span
+        >
+        <span
+          style="
+            font-family: var(--font-mono);
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--accent);
+            letter-spacing: 2px;
+          "
+          >_BOT</span
+        >
+      </div>
+    </div>
+    <div class="step-indicator">
+      <span class="step-label">{{ stepLabel }}</span>
+      <div class="step-progress">
+        <div class="step-progress-fill" [style.width]="progressWidth"></div>
+      </div>
+    </div>
+  </header>
+
+  <div class="onboarding-body" *ngIf="step === 1">
+    <div class="onboarding-step-label">{{ stepSubLabel }}</div>
+    <h1 class="onboarding-title">Lični podaci</h1>
+    <p class="onboarding-subtitle">
+      Osnovne informacije koje AI koristi za personalizaciju maila.
+    </p>
+
+    <form [formGroup]="profileForm" class="gap-16">
+      <div class="form-row">
+        <div class="field">
+          <label class="field-label">IME <span class="req">*</span></label>
+          <input type="text" formControlName="firstName" placeholder="Vedran" />
+          <span
+            class="field-error"
+            *ngIf="
+              profileForm.get('firstName')?.touched &&
+              profileForm.get('firstName')?.invalid
+            "
+          >
+            Ime je obavezno.
+          </span>
+        </div>
+        <div class="field">
+          <label class="field-label">PREZIME <span class="req">*</span></label>
+          <input type="text" formControlName="lastName" placeholder="Sunjić" />
+          <span
+            class="field-error"
+            *ngIf="
+              profileForm.get('lastName')?.touched &&
+              profileForm.get('lastName')?.invalid
+            "
+          >
+            Prezime je obavezno.
+          </span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="field-label">EMAIL <span class="req">*</span></label>
+        <input
+          type="email"
+          formControlName="email"
+          placeholder="vedran@email.com"
+        />
+        <span
+          class="field-error"
+          *ngIf="
+            profileForm.get('email')?.touched &&
+            profileForm.get('email')?.invalid
+          "
+        >
+          Unesi validnu email adresu.
+        </span>
+      </div>
+
+      <div class="form-row">
+        <div class="field">
+          <label class="field-label">GITHUB URL</label>
+          <input
+            type="text"
+            formControlName="github"
+            placeholder="https://github.com/..."
+          />
+        </div>
+        <div class="field">
+          <label class="field-label">LINKEDIN URL</label>
+          <input
+            type="text"
+            formControlName="linkedIn"
+            placeholder="https://linkedin.com/in/..."
+          />
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="field-label">O MENI</label>
+        <textarea
+          formControlName="aboutMe"
+          rows="4"
+          placeholder="Kratak summary tvoje karijere, fokus oblasti..."
+        ></textarea>
+      </div>
+    </form>
+  </div>
+
+  <div class="onboarding-body" *ngIf="step === 2">
+    <div class="onboarding-step-label">{{ stepSubLabel }}</div>
+    <h1 class="onboarding-title">CV dokumenti</h1>
+    <p class="onboarding-subtitle">
+      Minimum jedan CV. AI bira najbolji fit za svaku firmu.
+    </p>
+
+    <div class="item-list" *ngIf="cvList.length > 0">
+      <div class="item-card" *ngFor="let cv of cvList; let i = index">
+        <div class="item-card-body">
+          <div class="item-card-name">{{ cv.fileName }}</div>
+          <div class="item-card-meta">{{ cv.description }}</div>
+          <div class="tags-row">
+            <span class="tag" *ngFor="let skill of getSkillTags(cv.skills)">{{
+              skill
+            }}</span>
+          </div>
+        </div>
+        <button class="item-delete" (click)="removeCv(i)">×</button>
+      </div>
+    </div>
+
+    <div class="add-form-box">
+      <div class="add-form-title">NEW_CV_ENTRY</div>
+      <div class="gap-12">
+        <div class="field">
+          <label class="field-label">PDF FAJL</label>
+          <input
+            type="file"
+            id="cv-file-input"
+            accept=".pdf,.doc,.docx"
+            (change)="onCvFileSelected($event)"
+          />
+        </div>
+        <div class="form-row">
+          <div class="field">
+            <label class="field-label"
+              >NAZIV FAJLA <span class="req">*</span></label
+            >
+            <input
+              type="text"
+              [(ngModel)]="newCv.fileName"
+              placeholder="senior_backend_v4.pdf"
+            />
+          </div>
+          <div class="field">
+            <label class="field-label">OPIS <span class="req">*</span></label>
+            <input
+              type="text"
+              [(ngModel)]="newCv.description"
+              placeholder="Senior backend CV"
+            />
+          </div>
+        </div>
+        <div class="field">
+          <label class="field-label"
+            >VJEŠTINE (ZAREZOM ODVOJENE) <span class="req">*</span></label
+          >
+          <input
+            type="text"
+            [(ngModel)]="newCv.skills"
+            placeholder="Angular, .NET, SQL, Azure"
+          />
+        </div>
+        <div>
+          <button class="btn btn-secondary btn-sm" (click)="addCv()">
+            + Dodaj CV
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="field-error mt-8" *ngIf="cvError">{{ cvError }}</div>
+
+    <div
+      class="add-form-box mt-12"
+      *ngIf="cvList.length === 0"
+      style="text-align: center; padding: 20px"
+    >
+      <span class="text-muted" style="font-size: 12px; letter-spacing: 1px">
+        NO_CV_FILES // Add at least one to continue
+      </span>
+    </div>
+  </div>
+
+  <div class="onboarding-body" *ngIf="step === 3">
+    <div class="onboarding-step-label">{{ stepSubLabel }}</div>
+    <h1 class="onboarding-title">Portfolio linkovi</h1>
+    <p class="onboarding-subtitle">
+      Linkovi koje AI uključuje u relevantne mailove.
+    </p>
+
+    <div class="item-list" *ngIf="portfolioList.length > 0">
+      <div class="item-card" *ngFor="let link of portfolioList; let i = index">
+        <div class="item-card-body">
+          <div class="item-card-name">{{ link.title }}</div>
+          <div class="item-card-meta text-accent" style="font-size: 12px">
+            {{ link.url }}
+          </div>
+        </div>
+        <button class="item-delete" (click)="removePortfolio(i)">×</button>
+      </div>
+    </div>
+
+    <div class="add-form-box">
+      <div class="add-form-title">NEW_PORTFOLIO_LINK</div>
+      <div class="gap-12">
+        <div class="form-row">
+          <div class="field">
+            <label class="field-label"
+              >NAZIV PROJEKTA <span class="req">*</span></label
+            >
+            <input
+              type="text"
+              [(ngModel)]="newPortfolio.title"
+              placeholder="E-commerce platforma"
+            />
+          </div>
+          <div class="field">
+            <label class="field-label">URL <span class="req">*</span></label>
+            <input
+              type="text"
+              [(ngModel)]="newPortfolio.url"
+              placeholder="https://..."
+            />
+          </div>
+        </div>
+        <div>
+          <button class="btn btn-secondary btn-sm" (click)="addPortfolio()">
+            + Dodaj link
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="field-error mt-8" *ngIf="portfolioError">
+      {{ portfolioError }}
+    </div>
+
+    <div
+      class="add-form-box mt-12"
+      *ngIf="portfolioList.length === 0"
+      style="text-align: center; padding: 20px"
+    >
+      <span class="text-muted" style="font-size: 12px; letter-spacing: 1px">
+        NO_PORTFOLIO_LINKS // Add at least one to continue
+      </span>
+    </div>
+
+    <div class="field-error mt-8" *ngIf="error">{{ error }}</div>
+  </div>
+
+  <footer class="onboarding-footer">
+    <button class="btn btn-ghost" (click)="step = step - 1" *ngIf="step > 1">
+      ← Nazad
+    </button>
+    <div *ngIf="step === 1"></div>
+
+    <button
+      class="btn btn-primary btn-lg"
+      *ngIf="step === 1"
+      (click)="goToStep2()"
+      [disabled]="profileForm.invalid"
+    >
+      Nastavi →
+    </button>
+
+    <button
+      class="btn btn-primary btn-lg"
+      *ngIf="step === 2"
+      (click)="goToStep3()"
+    >
+      Nastavi →
+    </button>
+
+    <button
+      class="btn btn-primary btn-lg"
+      *ngIf="step === 3"
+      (click)="finishSetup()"
+      [disabled]="saving"
+    >
+      {{ saving ? "Čuvam..." : "Završi setup →" }}
+    </button>
+  </footer>
+</div>

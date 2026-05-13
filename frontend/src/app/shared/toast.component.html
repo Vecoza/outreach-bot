@@ -1,0 +1,13 @@
+<div class="toast-container">
+  <div
+    *ngFor="let t of toastService.toasts()"
+    class="toast"
+    [class.toast-success]="t.type === 'success'"
+    [class.toast-error]="t.type === 'error'"
+    [class.toast-info]="t.type === 'info'"
+    (click)="toastService.dismiss(t.id)"
+  >
+    <span class="toast-dot"></span>
+    {{ t.message }}
+  </div>
+</div>

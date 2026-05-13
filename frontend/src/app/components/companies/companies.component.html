@@ -1,0 +1,582 @@
+<div class="panel-overlay" *ngIf="selectedCompany" (click)="closePanel()"></div>
+
+<div class="slide-panel" [class.open]="selectedCompany" *ngIf="selectedCompany">
+  <div class="panel-header">
+    <div style="flex: 1; min-width: 0">
+      <div
+        style="
+          font-size: 10px;
+          color: var(--text-3);
+          letter-spacing: 1.5px;
+          text-transform: uppercase;
+          margin-bottom: 4px;
+        "
+      >
+        ENTITY_DETAIL
+      </div>
+      <div
+        style="
+          font-family: var(--font-display);
+          font-size: 18px;
+          font-weight: 600;
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+        "
+      >
+        {{ selectedCompany.name }}
+      </div>
+    </div>
+    <button class="panel-close" (click)="closePanel()">×</button>
+  </div>
+
+  <div class="panel-body">
+    <div
+      style="
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 20px;
+        flex-wrap: wrap;
+      "
+    >
+      <span [class]="'badge ' + getBadgeClass(selectedCompany.status)">
+        {{ getStatusLabel(selectedCompany.status) }}
+      </span>
+      <a
+        *ngIf="selectedCompany.website"
+        [href]="selectedCompany.website"
+        target="_blank"
+        style="font-size: 12px; color: var(--text-3); text-decoration: none"
+      >
+        {{ selectedCompany.website }}
+      </a>
+      <span
+        *ngIf="selectedCompany.contactEmail"
+        style="font-size: 12px; color: var(--text-3)"
+      >
+        {{ selectedCompany.contactEmail }}
+      </span>
+    </div>
+
+    <div *ngIf="!selectedCompany.analysis && !panelAnalyzing">
+      <div
+        style="
+          background: var(--bg-3);
+          border: 1px solid var(--border);
+          border-radius: var(--r);
+          padding: 20px;
+          text-align: center;
+          margin-bottom: 16px;
+        "
+      >
+        <div
+          style="
+            font-size: 11px;
+            letter-spacing: 1.5px;
+            color: var(--text-3);
+            margin-bottom: 8px;
+          "
+        >
+          NO_ANALYSIS
+        </div>
+        <div style="font-size: 13px; color: var(--text-2)">
+          Firma još nije analizirana.
+        </div>
+      </div>
+      <button class="btn btn-primary btn-full" (click)="analyzeFromPanel()">
+        ⚡ Analiziraj firmu
+      </button>
+      <div class="field-error mt-8" *ngIf="panelError">{{ panelError }}</div>
+    </div>
+
+    <div *ngIf="panelAnalyzing" style="text-align: center; padding: 32px 0">
+      <div
+        class="spinner"
+        style="
+          width: 28px;
+          height: 28px;
+          border-width: 3px;
+          margin: 0 auto 16px;
+        "
+      ></div>
+      <div
+        style="
+          font-size: 11px;
+          letter-spacing: 2px;
+          color: var(--accent);
+          margin-bottom: 8px;
+        "
+      >
+        ANALYZING...
+      </div>
+      <div class="gap-4" style="font-size: 12px; color: var(--text-3)">
+        <div>→ Pretražujem web stranicu...</div>
+        <div>→ Tražim otvorene pozicije...</div>
+        <div>→ Generiram mail...</div>
+      </div>
+    </div>
+
+    <div *ngIf="selectedCompany.analysis && !panelAnalyzing" class="gap-16">
+      <div *ngIf="panelDescription">
+        <div class="label" style="margin-bottom: 6px">O FIRMI</div>
+        <p style="font-size: 13px; color: var(--text-2); line-height: 1.8">
+          {{ panelDescription }}
+        </p>
+      </div>
+
+      <div style="display: flex; gap: 16px; flex-wrap: wrap">
+        <div *ngIf="panelIndustry">
+          <div class="label" style="margin-bottom: 6px">INDUSTRIJA</div>
+          <span
+            style="
+              font-size: 12px;
+              padding: 3px 10px;
+              border-radius: var(--r);
+              background: var(--blue-bg);
+              color: var(--blue);
+            "
+          >
+            {{ panelIndustry }}
+          </span>
+        </div>
+      </div>
+
+      <div *ngIf="panelTechStack">
+        <div class="label" style="margin-bottom: 6px">TECH_STACK</div>
+        <div class="tags-row">
+          <span class="tag" *ngFor="let t of getTechTags(panelTechStack)">
+            {{ t }}
+          </span>
+        </div>
+      </div>
+
+      <div
+        *ngIf="
+          selectedCompany.analysis.hasOpenPositions &&
+          selectedCompany.analysis.openPositions?.length
+        "
+      >
+        <div class="label" style="margin-bottom: 8px">OPEN_POSITIONS</div>
+        <div class="gap-8">
+          <div
+            *ngFor="let pos of selectedCompany.analysis.openPositions"
+            style="
+              background: var(--bg-3);
+              border: 1px solid var(--border);
+              border-radius: var(--r);
+              padding: 10px 12px;
+            "
+          >
+            <div
+              style="
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                margin-bottom: 2px;
+              "
+            >
+              <span style="font-size: 13px; font-weight: 500">{{
+                pos.title
+              }}</span>
+              <a
+                *ngIf="pos.url"
+                [href]="pos.url"
+                target="_blank"
+                style="
+                  font-size: 11px;
+                  color: var(--accent);
+                  text-decoration: none;
+                  letter-spacing: 0.5px;
+                "
+              >
+                OTVORI →
+              </a>
+            </div>
+            <p
+              *ngIf="pos.description"
+              style="font-size: 12px; color: var(--text-2); line-height: 1.5"
+            >
+              {{ pos.description }}
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div
+        *ngIf="!selectedCompany.analysis.hasOpenPositions"
+        style="
+          background: var(--amber-bg);
+          border: 1px solid rgba(255, 184, 0, 0.15);
+          border-radius: var(--r);
+          padding: 10px 12px;
+        "
+      >
+        <div style="font-size: 11px; letter-spacing: 1px; color: var(--amber)">
+          SPONTANA PRIJAVA — nema otvorenih pozicija
+        </div>
+      </div>
+
+      <div *ngIf="getSelectedCvName()">
+        <div class="label" style="margin-bottom: 6px">PREPORUČENI_CV</div>
+        <div
+          style="
+            background: var(--bg-3);
+            border: 1px solid var(--border);
+            border-radius: var(--r);
+            padding: 10px 12px;
+            font-size: 13px;
+          "
+        >
+          📄 {{ getSelectedCvName() }}
+        </div>
+      </div>
+
+      <div *ngIf="panelMail.subject">
+        <div class="label" style="margin-bottom: 6px">GENERIRANI_MAIL</div>
+        <div
+          style="
+            background: var(--bg-3);
+            border: 1px solid var(--border);
+            border-radius: var(--r);
+            padding: 12px;
+          "
+        >
+          <div
+            style="font-size: 11px; color: var(--text-3); margin-bottom: 4px"
+          >
+            SUBJECT
+          </div>
+          <div style="font-size: 13px; font-weight: 500; margin-bottom: 12px">
+            {{ panelMail.subject }}
+          </div>
+          <div
+            style="font-size: 11px; color: var(--text-3); margin-bottom: 4px"
+          >
+            BODY
+          </div>
+          <div
+            style="
+              font-size: 12px;
+              color: var(--text-2);
+              line-height: 1.8;
+              white-space: pre-wrap;
+              max-height: 180px;
+              overflow-y: auto;
+            "
+          >
+            {{ panelMail.body }}
+          </div>
+        </div>
+      </div>
+
+      <div class="panel-divider"></div>
+      <div class="gap-8">
+        <button
+          class="btn btn-primary btn-full"
+          (click)="sendMailFromPanel()"
+          *ngIf="panelMail.subject"
+        >
+          ✓ Pošalji u Gmail
+        </button>
+        <button class="btn btn-secondary btn-full" (click)="analyzeFromPanel()">
+          ↺ Ponovo analiziraj
+        </button>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px">
+          <button
+            class="btn btn-ghost btn-sm"
+            (click)="updateStatusFromPanel('Replied')"
+            *ngIf="selectedCompany.status === 'Sent'"
+          >
+            ✓ Odgovoreno
+          </button>
+          <button
+            class="btn btn-ghost btn-sm"
+            (click)="updateStatusFromPanel('Rejected')"
+            *ngIf="selectedCompany.status === 'Sent'"
+          >
+            ✗ Odbijeno
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="page-header">
+  <div class="page-header-left">
+    <div class="page-breadcrumb">ADD_ENTITIES</div>
+    <div class="page-title">Dodaj firme</div>
+  </div>
+  <button
+    class="btn btn-primary"
+    (click)="startOutreach()"
+    [disabled]="pendingCount === 0"
+  >
+    ⚡ Pokreni outreach ({{ pendingCount }})
+  </button>
+</div>
+
+<div class="page-body gap-24">
+  <div class="tabs">
+    <button
+      class="tab"
+      [class.active]="activeTab === 'manual'"
+      (click)="activeTab = 'manual'"
+    >
+      MANUAL
+    </button>
+    <button
+      class="tab"
+      [class.active]="activeTab === 'bulk'"
+      (click)="activeTab = 'bulk'; showBulkPreview = false"
+    >
+      BULK IMPORT
+    </button>
+  </div>
+
+  <div class="card" *ngIf="activeTab === 'manual'">
+    <div class="card-header">ADD_ENTITY</div>
+    <div class="gap-16">
+      <div class="field">
+        <label class="field-label"
+          >NAZIV FIRME <span class="req">*</span></label
+        >
+        <input type="text" [(ngModel)]="manual.name" placeholder="Mistral AI" />
+      </div>
+      <div class="form-row">
+        <div class="field">
+          <label class="field-label">WEBSITE</label>
+          <input
+            type="text"
+            [(ngModel)]="manual.website"
+            placeholder="https://mistral.ai"
+          />
+        </div>
+        <div class="field">
+          <label class="field-label">EMAIL KONTAKT</label>
+          <input
+            type="text"
+            [(ngModel)]="manual.contactEmail"
+            placeholder="hr&#64;firma.com"
+          />
+        </div>
+      </div>
+      <span class="field-error" *ngIf="manualError">{{ manualError }}</span>
+      <button
+        class="btn btn-primary btn-full"
+        (click)="addManual()"
+        [disabled]="addingManual"
+      >
+        {{ addingManual ? "Dodajem..." : "Dodaj firmu →" }}
+      </button>
+    </div>
+  </div>
+
+  <div *ngIf="activeTab === 'bulk'">
+    <div class="card" *ngIf="!showBulkPreview">
+      <div class="card-header">BULK_IMPORT</div>
+      <div class="gap-16">
+        <div class="field">
+          <label class="field-label">LISTA FIRMI</label>
+          <div
+            style="
+              font-size: 11px;
+              color: var(--text-3);
+              margin-bottom: 8px;
+              line-height: 1.8;
+            "
+          >
+            Formati koji su podržani:<br />
+            <span class="text-accent"
+              >Bingo(www.bingo.ba, info&#64;bingo.ba)</span
+            >
+            — naziv + web + email<br />
+            <span class="text-accent">Config(www.config.ba)</span> — naziv +
+            web<br />
+            <span class="text-accent">TechNova</span> — samo naziv
+          </div>
+          <textarea
+            [(ngModel)]="bulkText"
+            rows="8"
+            placeholder="Bingo(www.bingo.ba, info&#64;bingo.ba)&#10;Config(www.config.ba)&#10;TechNova"
+          ></textarea>
+        </div>
+        <span class="field-error" *ngIf="bulkError">{{ bulkError }}</span>
+        <button class="btn btn-primary" (click)="parseBulk()">
+          Parsiraj i pregledaj →
+        </button>
+      </div>
+    </div>
+
+    <div *ngIf="showBulkPreview">
+      <div class="flex-between" style="margin-bottom: 16px">
+        <div style="font-size: 13px; color: var(--text-2)">
+          Pregled —
+          <span class="text-accent">{{ bulkParsed.length }}</span> firmi
+        </div>
+        <button class="btn btn-ghost btn-sm" (click)="cancelBulkPreview()">
+          ← Uredi
+        </button>
+      </div>
+      <div class="table-wrap" style="margin-bottom: 16px">
+        <div class="table-head" style="grid-template-columns: 2fr 2fr 2fr">
+          <span>NAZIV</span><span>WEBSITE</span><span>EMAIL</span>
+        </div>
+        <div
+          class="table-row"
+          style="grid-template-columns: 2fr 2fr 2fr"
+          *ngFor="let c of bulkParsed"
+        >
+          <span style="font-size: 13px; font-weight: 500">{{ c.name }}</span>
+          <span style="font-size: 12px; color: var(--text-2)">{{
+            c.website || "—"
+          }}</span>
+          <span style="font-size: 12px; color: var(--text-2)">{{
+            c.contactEmail || "—"
+          }}</span>
+        </div>
+      </div>
+      <div class="flex-row" style="gap: 10px">
+        <button
+          class="btn btn-primary"
+          (click)="confirmBulk()"
+          [disabled]="addingBulk"
+        >
+          {{ addingBulk ? "Dodajem..." : "✓ Potvrdi i dodaj sve" }}
+        </button>
+        <button class="btn btn-ghost" (click)="cancelBulkPreview()">
+          Odustani
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <div class="flex-between" style="margin-bottom: 16px">
+      <div class="flex-row" style="gap: 8px">
+        <span
+          style="
+            font-family: var(--font-display);
+            font-size: 16px;
+            font-weight: 600;
+          "
+          >Lista firmi</span
+        >
+        <span class="text-muted" style="font-size: 13px"
+          >[ {{ companies.length }} ]</span
+        >
+      </div>
+    </div>
+
+    <div class="loading-row" *ngIf="loading">
+      <div class="spinner"></div>
+      <span>Učitavanje...</span>
+    </div>
+
+    <div class="table-wrap" *ngIf="!loading && companies.length === 0">
+      <div class="empty-state">
+        <div
+          style="font-size: 11px; letter-spacing: 1.5px; color: var(--text-3)"
+        >
+          NO_ENTITIES // Dodaj firme iznad
+        </div>
+      </div>
+    </div>
+
+    <div class="table-wrap" *ngIf="!loading && companies.length > 0">
+      <div
+        class="table-head"
+        style="grid-template-columns: 2fr 2fr 1fr 1fr 40px"
+      >
+        <span>NAZIV</span><span>WEB</span><span>STATUS</span
+        ><span>POZICIJE</span><span></span>
+      </div>
+      <div
+        class="table-row company-row"
+        style="grid-template-columns: 2fr 2fr 1fr 1fr 40px"
+        *ngFor="let c of pagedCompanies"
+        [class.row-selected]="selectedCompany?.id === c.id"
+        (click)="openPanel(c)"
+      >
+        <span style="font-size: 13px; color: var(--text); font-weight: 500">{{
+          c.name
+        }}</span>
+        <span>
+          <a
+            *ngIf="c.website"
+            [href]="c.website"
+            target="_blank"
+            style="font-size: 12px; color: var(--text-3); text-decoration: none"
+            (click)="$event.stopPropagation()"
+          >
+            {{ c.website | slice: 0 : 28 }}...
+          </a>
+          <span *ngIf="!c.website" style="font-size: 12px; color: var(--text-3)"
+            >—</span
+          >
+        </span>
+        <span>
+          <span [class]="'badge ' + getBadgeClass(c.status)">{{
+            getStatusLabel(c.status)
+          }}</span>
+        </span>
+        <span style="font-size: 12px; color: var(--text-2)">
+          <span *ngIf="c.analysis?.hasOpenPositions" class="text-accent">
+            {{ c.analysis?.openPositions?.length || "?" }}
+          </span>
+          <span
+            *ngIf="c.analysis && !c.analysis.hasOpenPositions"
+            style="color: var(--text-3)"
+            >spontana</span
+          >
+          <span *ngIf="!c.analysis" style="color: var(--text-3)">—</span>
+        </span>
+        <span>
+          <button
+            style="
+              background: none;
+              border: none;
+              color: var(--text-3);
+              cursor: pointer;
+              font-size: 18px;
+              padding: 0;
+              transition: color 0.15s;
+              line-height: 1;
+            "
+            (click)="deleteCompany(c.id, $event)"
+            onmouseenter="this.style.color = 'var(--red)'"
+            onmouseleave="this.style.color = 'var(--text-3)'"
+          >
+            ×
+          </button>
+        </span>
+      </div>
+    </div>
+
+    <div class="pagination" *ngIf="totalPages > 1">
+      <button
+        class="page-btn"
+        (click)="goToPage(currentPage - 1)"
+        [disabled]="currentPage === 1"
+      >
+        ←
+      </button>
+      <button
+        class="page-btn"
+        *ngFor="let p of pages"
+        [class.page-active]="p === currentPage"
+        (click)="goToPage(p)"
+      >
+        {{ p }}
+      </button>
+      <button
+        class="page-btn"
+        (click)="goToPage(currentPage + 1)"
+        [disabled]="currentPage === totalPages"
+      >
+        →
+      </button>
+    </div>
+  </div>
+</div>

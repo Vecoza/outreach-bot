@@ -1,0 +1,88 @@
+<ng-container *ngIf="showSidebar; else fullPage">
+  <div class="app-layout">
+    <nav class="sidebar">
+      <div class="sidebar-logo">
+        <div
+          style="
+            width: 32px;
+            height: 32px;
+            background: var(--accent);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+          "
+        >
+          <span
+            style="
+              font-family: var(--font-mono);
+              font-size: 11px;
+              font-weight: 700;
+              color: #000;
+              letter-spacing: -0.5px;
+            "
+            >>_</span
+          >
+        </div>
+        <div style="display: flex; flex-direction: column; line-height: 1.2">
+          <span
+            style="
+              font-family: var(--font-mono);
+              font-size: 11px;
+              font-weight: 700;
+              color: var(--text);
+              letter-spacing: 2px;
+            "
+            >OUTREACH</span
+          >
+          <span
+            style="
+              font-family: var(--font-mono);
+              font-size: 11px;
+              font-weight: 700;
+              color: var(--accent);
+              letter-spacing: 2px;
+            "
+            >_BOT</span
+          >
+        </div>
+      </div>
+
+      <div class="sidebar-nav">
+        <div class="nav-section-label">NAVIGATION</div>
+        <a class="nav-item" routerLink="/dashboard" routerLinkActive="active">
+          Dashboard <span class="nav-num">01</span>
+        </a>
+        <a class="nav-item" routerLink="/companies" routerLinkActive="active">
+          Companies <span class="nav-num">02</span>
+        </a>
+      </div>
+
+      <a
+        class="sidebar-session"
+        routerLink="/profile"
+        [class.session-active]="isProfileActive"
+        style="text-decoration: none; cursor: pointer; display: block"
+        *ngIf="profileName"
+      >
+        <div class="session-label">SESSION</div>
+        <div class="session-name">{{ profileName }}</div>
+        <div class="session-status">
+          <span class="status-dot"></span>
+          {{ companyCount }} entities tracked
+        </div>
+      </a>
+    </nav>
+
+    <main class="main-content">
+      <router-outlet />
+    </main>
+  </div>
+</ng-container>
+
+<ng-template #fullPage>
+  <router-outlet />
+</ng-template>
+
+<app-toast />

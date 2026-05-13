@@ -1,0 +1,366 @@
+<div class="page-header">
+  <div class="page-header-left">
+    <div class="page-breadcrumb">USER_PROFILE</div>
+    <div class="page-title">Profile</div>
+  </div>
+</div>
+
+<div class="page-body gap-24" *ngIf="!loading && profile">
+  <div class="card">
+    <div
+      style="
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 20px;
+      "
+    >
+      <div
+        style="
+          font-size: 11px;
+          font-weight: 500;
+          color: var(--text-3);
+          text-transform: uppercase;
+          letter-spacing: 1.5px;
+        "
+      >
+        IDENTITY
+      </div>
+      <div *ngIf="!editingIdentity">
+        <button class="btn btn-ghost btn-sm" (click)="startEditIdentity()">
+          EDIT
+        </button>
+      </div>
+      <div class="flex-row" style="gap: 8px" *ngIf="editingIdentity">
+        <button class="btn btn-ghost btn-sm" (click)="cancelEditIdentity()">
+          Odustani
+        </button>
+        <button
+          class="btn btn-primary btn-sm"
+          (click)="saveIdentity()"
+          [disabled]="savingIdentity"
+        >
+          {{ savingIdentity ? "Čuvam..." : "Sačuvaj" }}
+        </button>
+      </div>
+    </div>
+
+    <div
+      *ngIf="!editingIdentity"
+      style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px"
+    >
+      <div>
+        <div class="label" style="margin-bottom: 4px">NAME</div>
+        <div style="font-size: 14px; color: var(--text)">
+          {{ profile.firstName }} {{ profile.lastName }}
+        </div>
+      </div>
+      <div>
+        <div class="label" style="margin-bottom: 4px">EMAIL</div>
+        <div style="font-size: 14px; color: var(--text)">
+          {{ profile.email }}
+        </div>
+      </div>
+      <div>
+        <div class="label" style="margin-bottom: 4px">GITHUB</div>
+        <a
+          *ngIf="profile.gitHub"
+          [href]="profile.gitHub"
+          target="_blank"
+          style="font-size: 13px; color: var(--accent); text-decoration: none"
+        >
+          {{ profile.gitHub }}
+        </a>
+        <span *ngIf="!profile.gitHub" style="color: var(--text-3)">—</span>
+      </div>
+      <div>
+        <div class="label" style="margin-bottom: 4px">LINKEDIN</div>
+        <a
+          *ngIf="profile.linkedIn"
+          [href]="profile.linkedIn"
+          target="_blank"
+          style="font-size: 13px; color: var(--accent); text-decoration: none"
+        >
+          {{ profile.linkedIn }}
+        </a>
+        <span *ngIf="!profile.linkedIn" style="color: var(--text-3)">—</span>
+      </div>
+      <div style="grid-column: 1/-1">
+        <div class="label" style="margin-bottom: 4px">ABOUT</div>
+        <div
+          *ngIf="profile.aboutMe"
+          style="font-size: 13px; color: var(--text-2); line-height: 1.8"
+        >
+          {{ profile.aboutMe }}
+        </div>
+        <span *ngIf="!profile.aboutMe" style="color: var(--text-3)">—</span>
+      </div>
+    </div>
+
+    <div *ngIf="editingIdentity" class="gap-16">
+      <div class="form-row">
+        <div class="field">
+          <label class="field-label">IME <span class="req">*</span></label>
+          <input
+            type="text"
+            [(ngModel)]="identityForm.firstName"
+            placeholder="Vedran"
+          />
+        </div>
+        <div class="field">
+          <label class="field-label">PREZIME <span class="req">*</span></label>
+          <input
+            type="text"
+            [(ngModel)]="identityForm.lastName"
+            placeholder="Sunjić"
+          />
+        </div>
+      </div>
+      <div class="field">
+        <label class="field-label">EMAIL <span class="req">*</span></label>
+        <input type="email" [(ngModel)]="identityForm.email" />
+      </div>
+      <div class="form-row">
+        <div class="field">
+          <label class="field-label">GITHUB URL</label>
+          <input
+            type="text"
+            [(ngModel)]="identityForm.gitHub"
+            placeholder="https://github.com/..."
+          />
+        </div>
+        <div class="field">
+          <label class="field-label">LINKEDIN URL</label>
+          <input
+            type="text"
+            [(ngModel)]="identityForm.linkedIn"
+            placeholder="https://linkedin.com/in/..."
+          />
+        </div>
+      </div>
+      <div class="field">
+        <label class="field-label">O MENI</label>
+        <textarea
+          [(ngModel)]="identityForm.aboutMe"
+          rows="5"
+          placeholder="Kratak summary tvoje karijere..."
+        ></textarea>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div
+      style="
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 16px;
+      "
+    >
+      <div
+        style="
+          font-size: 11px;
+          font-weight: 500;
+          color: var(--text-3);
+          text-transform: uppercase;
+          letter-spacing: 1.5px;
+        "
+      >
+        CV_FILES [{{ profile.cvFiles.length }}]
+      </div>
+      <button class="btn btn-ghost btn-sm" (click)="showCvForm = !showCvForm">
+        {{ showCvForm ? "× Zatvori" : "+ Dodaj CV" }}
+      </button>
+    </div>
+
+    <div class="item-list" *ngIf="profile.cvFiles.length > 0">
+      <div class="item-card" *ngFor="let cv of profile.cvFiles">
+        <div class="item-card-body">
+          <div class="item-card-name">{{ cv.fileName }}</div>
+          <div class="item-card-meta">{{ cv.description }}</div>
+          <div class="tags-row">
+            <span class="tag" *ngFor="let s of getSkillTags(cv.skills || '')">{{
+              s
+            }}</span>
+          </div>
+        </div>
+        <button class="item-delete" (click)="deleteCv(cv.id)">×</button>
+      </div>
+    </div>
+
+    <div
+      *ngIf="showCvForm"
+      class="add-form-box"
+      [class.mt-16]="profile.cvFiles.length > 0"
+    >
+      <div class="add-form-title">NEW_CV_ENTRY</div>
+      <div class="gap-12">
+        <div class="field">
+          <label class="field-label">PDF FAJL</label>
+          <input
+            type="file"
+            accept=".pdf,.doc,.docx"
+            (change)="onCvFileSelected($event)"
+          />
+        </div>
+        <div class="form-row">
+          <div class="field">
+            <label class="field-label">NAZIV <span class="req">*</span></label>
+            <input
+              type="text"
+              [(ngModel)]="newCv.fileName"
+              placeholder="cv_frontend.pdf"
+            />
+          </div>
+          <div class="field">
+            <label class="field-label">OPIS <span class="req">*</span></label>
+            <input
+              type="text"
+              [(ngModel)]="newCv.description"
+              placeholder="Frontend fokus"
+            />
+          </div>
+        </div>
+        <div class="field">
+          <label class="field-label"
+            >VJEŠTINE (zarezom odvojene) <span class="req">*</span></label
+          >
+          <input
+            type="text"
+            [(ngModel)]="newCv.skills"
+            placeholder="Angular, TypeScript, CSS"
+          />
+        </div>
+        <span class="field-error" *ngIf="cvError">{{ cvError }}</span>
+        <button class="btn btn-secondary btn-sm" (click)="addCv()">
+          + Dodaj CV
+        </button>
+      </div>
+    </div>
+
+    <div
+      *ngIf="profile.cvFiles.length === 0 && !showCvForm"
+      style="
+        text-align: center;
+        padding: 16px;
+        color: var(--text-3);
+        font-size: 12px;
+        letter-spacing: 1px;
+      "
+    >
+      NO_CV_FILES
+    </div>
+  </div>
+
+  <div class="card">
+    <div
+      style="
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 16px;
+      "
+    >
+      <div
+        style="
+          font-size: 11px;
+          font-weight: 500;
+          color: var(--text-3);
+          text-transform: uppercase;
+          letter-spacing: 1.5px;
+        "
+      >
+        PORTFOLIO [{{ profile.portfolioLinks.length }}]
+      </div>
+      <button
+        class="btn btn-ghost btn-sm"
+        (click)="showPortfolioForm = !showPortfolioForm"
+      >
+        {{ showPortfolioForm ? "× Zatvori" : "+ Dodaj link" }}
+      </button>
+    </div>
+
+    <div class="item-list" *ngIf="profile.portfolioLinks.length > 0">
+      <div class="item-card" *ngFor="let link of profile.portfolioLinks">
+        <div class="item-card-body">
+          <div class="item-card-name">{{ link.title }}</div>
+          <a
+            [href]="link.url"
+            target="_blank"
+            style="font-size: 12px; color: var(--accent); text-decoration: none"
+          >
+            {{ link.url }}
+          </a>
+        </div>
+        <button class="item-delete" (click)="deletePortfolio(link.id)">
+          ×
+        </button>
+      </div>
+    </div>
+
+    <div
+      *ngIf="showPortfolioForm"
+      class="add-form-box"
+      [class.mt-16]="profile.portfolioLinks.length > 0"
+    >
+      <div class="add-form-title">NEW_PORTFOLIO_LINK</div>
+      <div class="gap-12">
+        <div class="form-row">
+          <div class="field">
+            <label class="field-label">NAZIV <span class="req">*</span></label>
+            <input
+              type="text"
+              [(ngModel)]="newPortfolio.title"
+              placeholder="E-commerce app"
+            />
+          </div>
+          <div class="field">
+            <label class="field-label">URL <span class="req">*</span></label>
+            <input
+              type="text"
+              [(ngModel)]="newPortfolio.url"
+              placeholder="https://..."
+            />
+          </div>
+        </div>
+        <span class="field-error" *ngIf="portfolioError">{{
+          portfolioError
+        }}</span>
+        <button class="btn btn-secondary btn-sm" (click)="addPortfolio()">
+          + Dodaj link
+        </button>
+      </div>
+    </div>
+
+    <div
+      *ngIf="profile.portfolioLinks.length === 0 && !showPortfolioForm"
+      style="
+        text-align: center;
+        padding: 16px;
+        color: var(--text-3);
+        font-size: 12px;
+        letter-spacing: 1px;
+      "
+    >
+      NO_PORTFOLIO_LINKS
+    </div>
+  </div>
+
+  <div>
+    <button
+      class="btn btn-danger btn-sm"
+      (click)="resetSession()"
+      style="font-size: 10px; letter-spacing: 1.5px"
+    >
+      RESET_SESSION
+    </button>
+  </div>
+</div>
+
+<div class="page-body" *ngIf="loading">
+  <div class="loading-row">
+    <div class="spinner"></div>
+    <span>Učitavanje...</span>
+  </div>
+</div>
